@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useScrollAnimation, useStaggeredAnimation } from "@/hooks/useScrollAnimation";
 
 interface FAQSectionProps {
   title: string;
@@ -9,48 +10,270 @@ interface FAQSectionProps {
     question: string;
     answer: string;
   }>;
+  theme?: {
+    primaryColor: string;
+    secondaryColor: string;
+    accentColor?: string;
+  };
 }
 
 export default function FAQSection({
   title,
   description,
   questions,
+  theme,
 }: FAQSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isClient, setIsClient] = useState(false);
+
+  const { ref: titleRef, isVisible: titleVisible } = useScrollAnimation<HTMLHeadingElement>({ threshold: 0.2 });
+  const { ref: descRef, isVisible: descVisible } = useScrollAnimation<HTMLParagraphElement>({ threshold: 0.2 });
+  const { ref: faqRef, visibleItems: faqVisible } = useStaggeredAnimation(questions.length, 100);
+
+  // Theme colors with fallbacks
+  const primaryColor = theme?.primaryColor || '#000000';
+  const secondaryColor = theme?.secondaryColor || '#666666';
+  const accentColor = theme?.accentColor || primaryColor;
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const toggleQuestion = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
+  // Filter questions based on search term
+  const filteredQuestions = questions.filter(
+    (faq) =>
+      faq.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      faq.answer.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
-    <section className="py-12 sm:py-16 md:py-20 lg:py-24 bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8 sm:mb-12 md:mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-gray-900 mb-4 sm:mb-6">
+    <section
+      id="faq"
+      className="relative min-h-screen overflow-hidden"
+      style={{
+        background: `linear-gradient(135deg,
+          ${primaryColor}05 0%,
+          ${secondaryColor}08 25%,
+          ${primaryColor}10 50%,
+          ${secondaryColor}06 75%,
+          ${primaryColor}05 100%)`,
+        backgroundSize: '400% 400%',
+        animation: 'gradient-shift 20s ease infinite'
+      }}
+    >
+      {/* Dynamic Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Large floating orbs */}
+        <div
+          className="absolute w-96 h-96 sm:w-[500px] sm:h-[500px] rounded-full blur-3xl animate-float-slow"
+          style={{
+            left: `${15 + (isClient ? Math.sin(Date.now() / 15000) * 3 : 0)}%`,
+            top: `${20 + (isClient ? Math.cos(Date.now() / 18000) * 2 : 0)}%`,
+            background: `radial-gradient(circle, ${primaryColor}15 0%, ${primaryColor}08 30%, transparent 70%)`,
+            filter: 'blur(60px)',
+            boxShadow: `0 0 80px ${primaryColor}10`
+          }}
+        ></div>
+
+        <div
+          className="absolute w-80 h-80 sm:w-[400px] sm:h-[400px] rounded-full blur-3xl animate-float-reverse"
+          style={{
+            right: `${20 + (isClient ? Math.sin(Date.now() / 20000) * 4 : 0)}%`,
+            bottom: `${25 + (isClient ? Math.cos(Date.now() / 25000) * 3 : 0)}%`,
+            background: `radial-gradient(circle, ${secondaryColor}12 0%, ${secondaryColor}06 30%, transparent 70%)`,
+            filter: 'blur(50px)',
+            boxShadow: `0 0 70px ${secondaryColor}08`
+          }}
+        ></div>
+
+        {/* Floating geometric shapes */}
+        {[...Array(8)].map((_, i) => {
+          const positions = [
+            { left: 10, top: 15 },
+            { left: 90, top: 20 },
+            { left: 15, top: 85 },
+            { left: 85, top: 80 },
+            { left: 50, top: 10 },
+            { left: 30, top: 90 },
+            { left: 70, top: 25 },
+            { left: 25, top: 60 },
+          ];
+          const pos = positions[i] || { left: 50, top: 50 };
+
+  return (
+            <div
+              key={i}
+              className="absolute w-3 h-3 sm:w-4 sm:h-4 rounded-full animate-pulse"
+              style={{
+                left: `${pos.left}%`,
+                top: `${pos.top}%`,
+                animationDelay: `${i * 0.8}s`,
+                animationDuration: `${2.5 + (i * 0.3)}s`,
+                background: i % 2 === 0 ? `${primaryColor}40` : `${secondaryColor}35`,
+                filter: 'blur(0.5px)',
+                boxShadow: `0 0 8px ${i % 2 === 0 ? primaryColor : secondaryColor}20`
+              }}
+            ></div>
+          );
+        })}
+
+        {/* Gradient mesh overlay */}
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            background: `radial-gradient(ellipse at top left, ${primaryColor}08 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom right, ${secondaryColor}06 0%, transparent 50%)`,
+            mixBlendMode: 'multiply'
+          }}
+        ></div>
+      </div>
+
+      <div className="relative z-10 min-h-screen">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          {/* Section Header */}
+          <div className="text-center mb-16 lg:mb-20">
+            <h2
+              ref={titleRef}
+              className={`text-display-lg sm:text-display-xl md:text-display-xl lg:text-display-xl mb-6 transition-all duration-1000 ${
+                titleVisible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-8"
+              }`}
+              style={{
+                color: primaryColor,
+                textShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
+              }}
+            >
             {title}
           </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+            <p
+              ref={descRef}
+              className={`text-description-lg sm:text-description-xl md:text-description-xl max-w-4xl mx-auto leading-relaxed transition-all duration-1000 delay-200 ${
+                descVisible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-8"
+              }`}
+              style={{
+                color: secondaryColor,
+                textShadow: '0 1px 5px rgba(0, 0, 0, 0.1)'
+              }}
+            >
             {description}
           </p>
         </div>
 
-        <div className="space-y-4">
-          {questions.map((faq, index) => (
+          {/* Search Bar */}
+          <div className="max-w-2xl mx-auto mb-12">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg
+                  className="w-5 h-5"
+                  style={{ color: secondaryColor }}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </div>
+              <input
+                type="text"
+                placeholder="Search frequently asked questions..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-12 pr-4 py-4 bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl text-white placeholder:text-white/60 focus:bg-white/15 focus:border-white/30 transition-all duration-300"
+                style={{
+                  boxShadow: `0 10px 30px ${primaryColor}10`
+                }}
+              />
+            </div>
+          </div>
+
+          {/* FAQ Grid */}
+          <div ref={faqRef} className="max-w-4xl mx-auto">
+            <div className="space-y-6">
+              {filteredQuestions.map((faq, index) => (
             <div
               key={index}
-              className="border border-gray-200 rounded-lg overflow-hidden"
-            >
+                  className={`group relative transition-all duration-1000 ${
+                    faqVisible.includes(index)
+                      ? "opacity-100 translate-y-0"
+                      : "opacity-0 translate-y-8"
+                  }`}
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  {/* FAQ Card */}
+                  <div
+                    className={`relative bg-white/10 backdrop-blur-xl rounded-3xl border border-white/20 transition-all duration-500 overflow-hidden ${
+                      openIndex === index
+                        ? "bg-white/15 shadow-2xl scale-[1.02]"
+                        : "hover:bg-white/15 hover:shadow-xl hover:scale-[1.01]"
+                    }`}
+                    style={{
+                      boxShadow: openIndex === index
+                        ? `0 25px 50px ${primaryColor}20, 0 0 0 1px ${primaryColor}30`
+                        : `0 10px 30px ${primaryColor}10`
+                    }}
+                  >
+                    {/* Question Button */}
               <button
-                className="w-full px-6 py-4 text-left bg-gray-50 hover:bg-gray-100 transition-colors duration-200 flex justify-between items-center"
+                      className="w-full px-8 py-6 text-left transition-all duration-300 group"
                 onClick={() => toggleQuestion(index)}
               >
-                <span className="font-semibold text-gray-900 pr-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4 flex-1">
+                          {/* Question Number */}
+                          <div
+                            className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg flex-shrink-0"
+                            style={{
+                              background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                              boxShadow: `0 8px 25px ${primaryColor}30`
+                            }}
+                          >
+                            <span className="text-white font-bold text-sm">{index + 1}</span>
+                          </div>
+
+                          {/* Question Text */}
+                          <h3
+                            className="text-heading-sm lg:text-heading-md font-bold transition-colors duration-300 flex-1"
+                            style={{
+                              color: primaryColor,
+                              textShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                            }}
+                          >
                   {faq.question}
-                </span>
-                <svg
-                  className={`w-5 h-5 text-primary transform transition-transform duration-200 ${
+                          </h3>
+                        </div>
+
+                        {/* Expand/Collapse Icon */}
+                        <div
+                          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 ${
                     openIndex === index ? 'rotate-180' : ''
                   }`}
+                          style={{
+                            background: openIndex === index
+                              ? `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`
+                              : 'rgba(255, 255, 255, 0.1)',
+                            boxShadow: openIndex === index
+                              ? `0 8px 25px ${primaryColor}30`
+                              : '0 4px 15px rgba(255, 255, 255, 0.1)'
+                          }}
+                        >
+                          <svg
+                            className="w-6 h-6 transition-colors duration-300"
+                            style={{
+                              color: openIndex === index ? '#ffffff' : primaryColor
+                            }}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -62,26 +285,171 @@ export default function FAQSection({
                     d="M19 9l-7 7-7-7"
                   />
                 </svg>
+                        </div>
+                      </div>
               </button>
               
-              {openIndex === index && (
-                <div className="px-6 py-4 bg-white border-t border-gray-200">
-                  <p className="text-gray-700 leading-relaxed">
+                    {/* Answer Content */}
+                    <div
+                      className={`overflow-hidden transition-all duration-500 ${
+                        openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                      }`}
+                    >
+                      <div className="px-8 pb-6">
+                        <div className="pl-14">
+                          <div
+                            className="w-1 h-8 rounded-full mb-4"
+                            style={{
+                              background: `linear-gradient(to bottom, ${primaryColor}, ${secondaryColor})`
+                            }}
+                          ></div>
+                          <p
+                            className="text-body-md leading-relaxed transition-colors duration-300"
+                            style={{
+                              color: secondaryColor,
+                              textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)'
+                            }}
+                          >
                     {faq.answer}
                   </p>
                 </div>
-              )}
+                      </div>
+                    </div>
+
+                    {/* Decorative Elements */}
+                    <div className="absolute -top-2 -right-2 w-4 h-4 rounded-full animate-pulse"
+                         style={{ background: primaryColor, animationDelay: `${index * 0.5}s` }}></div>
+                    <div className="absolute -bottom-2 -left-2 w-3 h-3 rounded-full animate-pulse"
+                         style={{ background: secondaryColor, animationDelay: `${index * 0.7}s` }}></div>
+                  </div>
             </div>
           ))}
         </div>
 
-        <div className="text-center mt-12">
-          <p className="text-gray-600 mb-4">
-            Still have questions? We&apos;re here to help!
-          </p>
-          <a href="tel:+1-800-555-0123" className="btn-primary inline-block px-8 py-3 rounded-lg font-semibold transition-all duration-200">
+            {/* No Results Message */}
+            {filteredQuestions.length === 0 && searchTerm && (
+              <div className="text-center py-12">
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                    boxShadow: `0 15px 35px ${primaryColor}30`
+                  }}
+                >
+                  <svg
+                    className="w-10 h-10 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9.172 16.172a4 4 0 015.656 0M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
+                  </svg>
+                </div>
+                <h3
+                  className="text-heading-md font-bold mb-2"
+                  style={{ color: primaryColor }}
+                >
+                  No questions found
+                </h3>
+                <p
+                  className="text-body-md"
+                  style={{ color: secondaryColor }}
+                >
+                  Try searching with different keywords or browse all questions
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Contact CTA */}
+          <div className="text-center mt-16 lg:mt-20">
+            <div
+              className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 lg:p-12 border border-white/20 mx-auto max-w-2xl"
+              style={{
+                boxShadow: `0 20px 40px ${primaryColor}15`
+              }}
+            >
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6"
+                style={{
+                  background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                  boxShadow: `0 15px 35px ${primaryColor}30`
+                }}
+              >
+                <svg
+                  className="w-8 h-8 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
+                </svg>
+              </div>
+              
+              <h3
+                className="text-heading-lg font-bold mb-4"
+                style={{ color: primaryColor }}
+              >
+                Still have questions?
+              </h3>
+              <p
+                className="text-body-md mb-8"
+                style={{ color: secondaryColor }}
+              >
+                We&apos;re here to help! Get in touch with our team for personalized assistance.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <a
+                  href="tel:+1-800-555-0123"
+                  className="group relative inline-flex items-center px-8 py-4 text-label-lg font-bold text-white rounded-2xl shadow-2xl transform transition-all duration-500 hover:scale-105 hover:-translate-y-1 overflow-hidden"
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                    boxShadow: `0 15px 35px ${primaryColor}30`
+                  }}
+                >
+                  <span className="relative z-10 flex items-center">
+                    <svg className="mr-3 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
             Call Our Team
-          </a>
+                  </span>
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+                    style={{ background: 'rgba(255, 255, 255, 0.2)' }}
+                  ></div>
+                </a>
+                
+                <a
+                  href="#contact"
+                  className="group relative inline-flex items-center px-8 py-4 text-label-lg font-bold rounded-2xl border-2 transition-all duration-500 hover:scale-105 hover:-translate-y-1"
+                  style={{
+                    color: primaryColor,
+                    borderColor: primaryColor,
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    backdropFilter: 'blur(10px)'
+                  }}
+                >
+                  <span className="relative z-10 flex items-center">
+                    <svg className="mr-3 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    Send Message
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

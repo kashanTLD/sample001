@@ -5,6 +5,7 @@ import {
   useScrollAnimation,
   useStaggeredAnimation,
 } from "@/hooks/useScrollAnimation";
+import { useState, useEffect } from "react";
 
 interface Schedule {
   day: string;
@@ -50,6 +51,7 @@ interface BusinessOverviewSectionProps {
   theme?: {
     primaryColor: string;
     secondaryColor: string;
+    accentColor?: string;
   };
 }
 
@@ -67,113 +69,276 @@ export default function BusinessOverviewSection({
     useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
   const { ref: contactRef, isVisible: contactVisible } =
     useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
+
+  // Theme colors with fallbacks
+  const primaryColor = theme?.primaryColor || '#000000';
+  const secondaryColor = theme?.secondaryColor || '#666666';
+  const accentColor = theme?.accentColor || primaryColor;
+
+  // Interactive state
+  const [isClient, setIsClient] = useState(false);
+  const [activeContentIndex, setActiveContentIndex] = useState(0);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <section
       id="business-overview"
-      className="py-20 relative"
+      className="relative min-h-screen overflow-hidden"
       style={{
-        background: theme
-          ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-          : "#f9fafb",
+        background: `linear-gradient(135deg, 
+          ${primaryColor}08 0%, 
+          ${secondaryColor}12 25%, 
+          ${primaryColor}15 50%, 
+          ${secondaryColor}10 75%, 
+          ${primaryColor}08 100%)`,
+        backgroundSize: '400% 400%',
+        animation: 'gradient-shift 20s ease infinite'
       }}
     >
-      {/* Background decoration with floating animation */}
-      <div
-        className="absolute top-0 left-0 w-96 h-96 opacity-8 rounded-full blur-3xl animate-pulse"
+      {/* Dynamic Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Large floating orbs */}
+        <div 
+          className="absolute w-96 h-96 sm:w-[600px] sm:h-[600px] rounded-full blur-3xl animate-float-slow"
         style={{
-          background: theme
-            ? `linear-gradient(135deg, ${theme.secondaryColor}, ${theme.primaryColor})`
-            : "#666",
-          animationDuration: "5s",
+            left: `${10 + (isClient ? Math.sin(Date.now() / 15000) * 3 : 0)}%`,
+            top: `${15 + (isClient ? Math.cos(Date.now() / 18000) * 2 : 0)}%`,
+            background: `radial-gradient(circle, ${primaryColor}20 0%, ${primaryColor}10 30%, transparent 70%)`,
+            filter: 'blur(80px)',
+            boxShadow: `0 0 100px ${primaryColor}15`
         }}
       ></div>
+        
       <div
-        className="absolute bottom-0 right-0 w-80 h-80 opacity-5 rounded-full blur-2xl animate-bounce"
+          className="absolute w-80 h-80 sm:w-[500px] sm:h-[500px] rounded-full blur-3xl animate-float-reverse"
         style={{
-          background: theme
-            ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-            : "#000",
-          animationDuration: "7s",
+            right: `${20 + (isClient ? Math.sin(Date.now() / 20000) * 4 : 0)}%`,
+            bottom: `${25 + (isClient ? Math.cos(Date.now() / 25000) * 3 : 0)}%`,
+            background: `radial-gradient(circle, ${secondaryColor}18 0%, ${secondaryColor}08 30%, transparent 70%)`,
+            filter: 'blur(70px)',
+            boxShadow: `0 0 80px ${secondaryColor}12`
         }}
       ></div>
 
-      <div className="md:max-w-[70vw] w-full mx-auto px-4 sm:px-6 relative ">
-        <div className="grid grid-cols-1 lg:grid-cols-3 md:gap-16">
-          {/* Left side - Business Overview Content */}
-          <div ref={contentRef} className="space-y-16 col-span-2 ">
+        {/* Floating geometric shapes */}
+        {[...Array(10)].map((_, i) => {
+          const positions = [
+            { left: 5, top: 10 },
+            { left: 95, top: 15 },
+            { left: 10, top: 85 },
+            { left: 90, top: 80 },
+            { left: 50, top: 5 },
+            { left: 25, top: 95 },
+            { left: 75, top: 20 },
+            { left: 20, top: 60 },
+            { left: 80, top: 40 },
+            { left: 60, top: 70 },
+          ];
+          const pos = positions[i] || { left: 50, top: 50 };
+          
+          return (
+            <div
+              key={i}
+              className="absolute w-3 h-3 sm:w-4 sm:h-4 rounded-full animate-pulse"
+              style={{
+                left: `${pos.left}%`,
+                top: `${pos.top}%`,
+                animationDelay: `${i * 0.7}s`,
+                animationDuration: `${3 + (i * 0.4)}s`,
+                background: i % 3 === 0 ? `${primaryColor}50` : i % 3 === 1 ? `${secondaryColor}40` : `${accentColor}45`,
+                filter: 'blur(0.5px)',
+                boxShadow: `0 0 10px ${i % 3 === 0 ? primaryColor : i % 3 === 1 ? secondaryColor : accentColor}25`
+              }}
+            ></div>
+          );
+        })}
+
+        {/* Gradient mesh overlay */}
+        <div 
+          className="absolute inset-0 opacity-25"
+          style={{
+            background: `radial-gradient(ellipse at top left, ${primaryColor}10 0%, transparent 50%), 
+                        radial-gradient(ellipse at bottom right, ${secondaryColor}08 0%, transparent 50%)`,
+            mixBlendMode: 'multiply'
+          }}
+        ></div>
+      </div>
+
+      <div className="relative z-10 min-h-screen">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          {/* Interactive Content Navigation */}
+          <div className="mb-12">
+            <div className="flex flex-wrap justify-center gap-4 mb-8">
             {content.map((item, index) => (
-              <div
-                key={index}
-                className={`space-y-8 transition-all duration-700 ${
-                  contentVisible.includes(index)
-                    ? "opacity-100 translate-x-0"
-                    : "opacity-0 -translate-x-8"
-                }`}
-              >
-                <div>
-                  <h2 className="section-title text-gray-50 mb-6 hover:scale-105 transition-transform duration-300">
-                    {item.heading}
-                  </h2>
-
-                  <p className="text-lg text-gray-50 mb-8 leading-relaxed">
-                    {item.description}
-                  </p>
-
-                  {item.ctaButton && (
-                    <a
-                      href={item.ctaButton.href}
-                      className="inline-block px-8 py-4 rounded-xl font-semibold text-white transition-all duration-300 shadow-lg hover:shadow-xl hover:transform hover:-translate-y-1 hover:scale-105 bg-black/70 shadow-black/30 shadow-md group"
-                    >
-                      <span className="group-hover:animate-pulse">
-                        {item.ctaButton.label}
-                      </span>
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
+                <button
+                  key={index}
+                  onClick={() => setActiveContentIndex(index)}
+                  className={`px-6 py-3 rounded-xl font-semibold transition-all duration-300 ${
+                    activeContentIndex === index
+                      ? 'scale-105 shadow-lg'
+                      : 'hover:scale-105'
+                  }`}
+                  style={{
+                    background: activeContentIndex === index
+                      ? `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`
+                      : 'rgba(255, 255, 255, 0.1)',
+                    color: activeContentIndex === index ? '#ffffff' : primaryColor,
+                    boxShadow: activeContentIndex === index
+                      ? `0 8px 25px ${primaryColor}30`
+                      : '0 4px 15px rgba(255, 255, 255, 0.1)'
+                  }}
+                >
+                  {item.heading}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Right side - Contact Form and Map */}
-          <div className="sticky top-5 self-start space-y-8">
-            {/* Map */}
-            {contact?.showMap && businessData?.coordinates && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:gap-16">
+            {/* Left side - Content Display + Contact Form */}
+            <div ref={contentRef} className="lg:col-span-2 space-y-8">
+              {/* Main Content Card */}
               <div
-                ref={mapRef}
-                className={`bg-gray-100 rounded-2xl overflow-hidden h-64 transition-all duration-1000 hover:shadow-2xl ${
-                  mapVisible
+                className={`group relative transition-all duration-1000 ${
+                  contentVisible.includes(activeContentIndex)
+                    ? "opacity-100 translate-x-0"
+                    : "opacity-0 -translate-x-12"
+                }`}
+                style={{ animationDelay: `${activeContentIndex * 0.2}s` }}
+              >
+                <div 
+                  className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 lg:p-12 border border-white/20 hover:bg-white/15 transition-all duration-500 transform hover:-translate-y-2 hover:scale-[1.02]"
+                  style={{
+                    boxShadow: `0 20px 40px ${primaryColor}15, 0 0 0 1px ${primaryColor}20`
+                  }}
+                >
+                  {/* Content Header */}
+                  <div className="mb-8">
+                    <div className="flex items-center space-x-4 mb-6">
+                      <div 
+                        className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg"
+                        style={{
+                          background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                          boxShadow: `0 8px 25px ${primaryColor}30`
+                        }}
+                      >
+                        <span className="text-white font-bold text-lg">{activeContentIndex + 1}</span>
+                      </div>
+                      <h2 
+                        className="text-heading-xl lg:text-heading-xl font-bold transition-colors duration-300"
+                        style={{ 
+                          color: primaryColor,
+                          textShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
+                        }}
+                      >
+                        {content[activeContentIndex]?.heading}
+                  </h2>
+                    </div>
+
+                    <p 
+                      className="text-description-lg lg:text-description-xl leading-relaxed transition-colors duration-300"
+                      style={{ 
+                        color: secondaryColor,
+                        textShadow: '0 1px 5px rgba(0, 0, 0, 0.1)'
+                      }}
+                    >
+                      {content[activeContentIndex]?.description}
+                    </p>
+                  </div>
+
+                  {/* CTA Button */}
+                  {content[activeContentIndex]?.ctaButton && (
+                    <div className="pt-4">
+                      <a
+                        href={content[activeContentIndex].ctaButton.href}
+                        className="group relative inline-flex items-center px-8 py-4 text-label-lg font-bold text-white rounded-2xl shadow-2xl transform transition-all duration-500 hover:scale-105 hover:-translate-y-1 overflow-hidden"
+                        style={{
+                          background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                          boxShadow: `0 15px 35px ${primaryColor}30`
+                        }}
+                      >
+                        <span className="relative z-10 flex items-center">
+                          {content[activeContentIndex].ctaButton.label}
+                          <svg 
+                            className="ml-3 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" 
+                            fill="none" 
+                            stroke="currentColor" 
+                            viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                          </svg>
+                      </span>
+                        <div 
+                          className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+                          style={{ background: 'rgba(255, 255, 255, 0.2)' }}
+                        ></div>
+                      </a>
+                    </div>
+                  )}
+
+                  {/* Decorative Elements */}
+                  <div className="absolute -top-3 -right-3 w-6 h-6 rounded-full animate-pulse"
+                       style={{ background: primaryColor, animationDelay: `${activeContentIndex * 0.5}s` }}></div>
+                  <div className="absolute -bottom-3 -left-3 w-4 h-4 rounded-full animate-pulse"
+                       style={{ background: secondaryColor, animationDelay: `${activeContentIndex * 0.7}s` }}></div>
+                </div>
+
+                {/* Content Progress Indicator */}
+                <div className="mt-8 flex justify-center">
+                  <div className="flex space-x-2">
+                    {content.map((_, index) => (
+                      <div
+                        key={index}
+                        className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                          index === activeContentIndex ? 'scale-125' : 'scale-100'
+                        }`}
+                        style={{
+                          background: index === activeContentIndex ? primaryColor : secondaryColor + '40',
+                          boxShadow: index === activeContentIndex ? `0 0 10px ${primaryColor}40` : 'none'
+                        }}
+                      ></div>
+                    ))}
+                  </div>
+                </div>
+          </div>
+
+              {/* Contact Form - Moved to Left Side */}
+              <div
+                ref={formRef}
+                className={`relative bg-white/15 backdrop-blur-xl rounded-3xl p-8 border border-white/20 transition-all duration-1000 hover:bg-white/20 hover:shadow-2xl ${
+                  formVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-8"
                 }`}
+                style={{
+                  boxShadow: `0 20px 40px ${primaryColor}15`
+                }}
               >
-                <Map
-                  latitude={businessData.coordinates.latitude}
-                  longitude={businessData.coordinates.longitude}
-                  businessName="Business Location"
-                  address={`${businessData.address.street}, ${businessData.address.city}, ${businessData.address.state} ${businessData.address.zipCode}`}
-                  className="h-full"
-                />
-              </div>
-            )}
-
-            {/* Contact Form */}
-            <div
-              ref={formRef}
-              className={`bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20 transition-all duration-1000 hover:bg-white/90 hover:shadow-2xl ${
-                formVisible
-                  ? "opacity-100 translate-y-0"
-                  : "opacity-0 translate-y-8"
-              }`}
-            >
-              <h3 className="text-2xl font-bold text-gray-900 mb-6">
+                <div className="mb-8">
+                  <h3 
+                    className="text-heading-lg font-bold mb-2"
+                    style={{ color: primaryColor }}
+                  >
                 Get In Touch
               </h3>
+                  <p 
+                    className="text-body-sm"
+                    style={{ color: secondaryColor }}
+                  >
+                    Send us a message and we'll get back to you
+                  </p>
+                </div>
+
               <form className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="firstName"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                        className="block text-label-sm font-semibold mb-2"
+                        style={{ color: primaryColor }}
                     >
                       First Name
                     </label>
@@ -181,14 +346,15 @@ export default function BusinessOverviewSection({
                       type="text"
                       id="firstName"
                       name="firstName"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                        className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
                       placeholder="John"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="lastName"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                        className="block text-label-sm font-semibold mb-2"
+                        style={{ color: primaryColor }}
                     >
                       Last Name
                     </label>
@@ -196,7 +362,7 @@ export default function BusinessOverviewSection({
                       type="text"
                       id="lastName"
                       name="lastName"
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                        className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
                       placeholder="Doe"
                     />
                   </div>
@@ -205,7 +371,8 @@ export default function BusinessOverviewSection({
                 <div>
                   <label
                     htmlFor="email"
-                    className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-label-sm font-semibold mb-2"
+                      style={{ color: primaryColor }}
                   >
                     Email
                   </label>
@@ -213,7 +380,7 @@ export default function BusinessOverviewSection({
                     type="email"
                     id="email"
                     name="email"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                      className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
                     placeholder="john@example.com"
                   />
                 </div>
@@ -221,7 +388,8 @@ export default function BusinessOverviewSection({
                 <div>
                   <label
                     htmlFor="phone"
-                    className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-label-sm font-semibold mb-2"
+                      style={{ color: primaryColor }}
                   >
                     Phone
                   </label>
@@ -229,7 +397,7 @@ export default function BusinessOverviewSection({
                     type="tel"
                     id="phone"
                     name="phone"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                      className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
                     placeholder="(555) 123-4567"
                   />
                 </div>
@@ -237,7 +405,8 @@ export default function BusinessOverviewSection({
                 <div>
                   <label
                     htmlFor="message"
-                    className="block text-sm font-medium text-gray-700 mb-2"
+                      className="block text-label-sm font-semibold mb-2"
+                      style={{ color: primaryColor }}
                   >
                     Message
                   </label>
@@ -245,48 +414,112 @@ export default function BusinessOverviewSection({
                     id="message"
                     name="message"
                     rows={4}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg text-gray-700 placeholder:text-gray-500"
+                      className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300 resize-none"
                     placeholder="Tell us about your project..."
                   ></textarea>
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full px-8 py-4 rounded-xl font-semibold text-white transition-all duration-300 shadow-lg hover:shadow-xl hover:transform hover:-translate-y-1"
+                    className="w-full px-8 py-4 rounded-xl font-bold text-white transition-all duration-300 hover:scale-105 hover:-translate-y-1 group relative overflow-hidden"
                   style={{
-                    background: theme
-                      ? `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`
-                      : "#000",
+                      background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                      boxShadow: `0 10px 25px ${primaryColor}30`
                   }}
                 >
+                    <span className="relative z-10 flex items-center justify-center">
                   Send Message
+                      <svg 
+                        className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" 
+                        fill="none" 
+                        stroke="currentColor" 
+                        viewBox="0 0 24 24"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                      </svg>
+                    </span>
+                    <div 
+                      className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+                      style={{ background: 'rgba(255, 255, 255, 0.2)' }}
+                    ></div>
                 </button>
               </form>
+              </div>
             </div>
 
-            {/* Business Contact Info */}
+            {/* Right side - Enhanced Sticky Sidebar */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-4 lg:top-8 space-y-8">
+                {/* Interactive Map */}
+            {contact?.showMap && businessData?.coordinates && (
+              <div
+                ref={mapRef}
+                    className={`relative bg-white/10 backdrop-blur-xl rounded-3xl overflow-hidden border border-white/20 transition-all duration-1000 hover:bg-white/15 hover:shadow-2xl ${
+                  mapVisible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-8"
+                }`}
+                    style={{
+                      boxShadow: `0 15px 35px ${primaryColor}15`
+                    }}
+              >
+                    <div className="h-80">
+                <Map
+                  latitude={businessData.coordinates.latitude}
+                  longitude={businessData.coordinates.longitude}
+                  businessName="Business Location"
+                  address={`${businessData.address.street}, ${businessData.address.city}, ${businessData.address.state} ${businessData.address.zipCode}`}
+                  className="h-full"
+                />
+                    </div>
+                    
+                    {/* Map Overlay */}
+                    <div className="absolute top-4 left-4 px-3 py-1 bg-white/90 backdrop-blur-sm rounded-full text-xs font-semibold"
+                         style={{ color: primaryColor }}>
+                      Our Location
+                    </div>
+              </div>
+            )}
+
+
+                {/* Enhanced Business Contact Info */}
             {businessData && (
               <div
                 ref={contactRef}
-                className={`rounded-2xl p-8 text-white shadow-lg transition-all duration-1000 hover:shadow-2xl ${
+                    className={`relative rounded-3xl p-8 transition-all duration-1000 hover:shadow-2xl ${
                   contactVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-8"
                 }`}
                 style={{
-                  background: theme
-                    ? `linear-gradient(135deg, ${theme.secondaryColor},  ${theme.primaryColor})`
-                    : "linear-gradient(135deg, #000, #666)",
+                      background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                      boxShadow: `0 20px 40px ${primaryColor}20`
                 }}
               >
-                <h3 className="text-2xl font-bold text-white mb-6">
+                    <div className="mb-8">
+                      <h3 
+                        className="text-heading-lg font-bold mb-2 text-white"
+                      >
                   Contact Information
                 </h3>
-                <div className="space-y-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
-                      <svg
-                        className="w-3 h-3 text-white"
+                      <p 
+                        className="text-body-sm text-white/80"
+                      >
+                        Get in touch with us today
+                      </p>
+                    </div>
+
+                    <div className="space-y-6">
+                      <div className="flex items-center space-x-4">
+                        <div 
+                          className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg"
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.2)',
+                            backdropFilter: 'blur(10px)'
+                          }}
+                        >
+                          <svg
+                            className="w-6 h-6 text-white"
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
@@ -294,26 +527,44 @@ export default function BusinessOverviewSection({
                         <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
                       </svg>
                     </div>
-                    <span className="text-white/90">{businessData.email}</span>
+                        <div>
+                          <p className="text-label-sm font-semibold text-white/90">Email</p>
+                          <p className="text-body-sm text-white">{businessData.email}</p>
+                        </div>
                   </div>
 
-                  <div className="flex items-center space-x-3">
-                    <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
-                      <svg
-                        className="w-3 h-3 text-white"
+                      <div className="flex items-center space-x-4">
+                        <div 
+                          className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg"
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.2)',
+                            backdropFilter: 'blur(10px)'
+                          }}
+                        >
+                          <svg
+                            className="w-6 h-6 text-white"
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
                         <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                       </svg>
                     </div>
-                    <span className="text-white/90">{businessData.phone}</span>
+                        <div>
+                          <p className="text-label-sm font-semibold text-white/90">Phone</p>
+                          <p className="text-body-sm text-white">{businessData.phone}</p>
+                        </div>
                   </div>
 
-                  <div className="flex items-start space-x-3">
-                    <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mt-1">
-                      <svg
-                        className="w-3 h-3 text-white"
+                      <div className="flex items-start space-x-4">
+                        <div 
+                          className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg mt-1"
+                          style={{
+                            background: 'rgba(255, 255, 255, 0.2)',
+                            backdropFilter: 'blur(10px)'
+                          }}
+                        >
+                          <svg
+                            className="w-6 h-6 text-white"
                         fill="currentColor"
                         viewBox="0 0 20 20"
                       >
@@ -324,22 +575,29 @@ export default function BusinessOverviewSection({
                         />
                       </svg>
                     </div>
-                    <div className="text-white/90">
+                        <div>
+                          <p className="text-label-sm font-semibold text-white/90">Address</p>
+                          <div className="text-body-sm text-white">
                       <div>{businessData.address.street}</div>
                       <div>
-                        {businessData.address.city},{" "}
-                        {businessData.address.state}{" "}
-                        {businessData.address.zipCode}
+                              {businessData.address.city}, {businessData.address.state} {businessData.address.zipCode}
+                            </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Business Hours */}
+                      {/* Enhanced Business Hours */}
                   {businessData.hours?.schedule && (
-                    <div className="flex items-start space-x-3">
-                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mt-1">
-                        <svg
-                          className="w-3 h-3 text-white"
+                        <div className="flex items-start space-x-4">
+                          <div 
+                            className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg mt-1"
+                            style={{
+                              background: 'rgba(255, 255, 255, 0.2)',
+                              backdropFilter: 'blur(10px)'
+                            }}
+                          >
+                            <svg
+                              className="w-6 h-6 text-white"
                           fill="currentColor"
                           viewBox="0 0 20 20"
                         >
@@ -350,13 +608,13 @@ export default function BusinessOverviewSection({
                           />
                         </svg>
                       </div>
-                      <div className="text-white/90">
-                        <div className="font-medium mb-2">Business Hours</div>
-                        <div className="space-y-1 text-sm">
+                          <div>
+                            <p className="text-label-sm font-semibold text-white/90 mb-3">Business Hours</p>
+                            <div className="space-y-2 text-sm">
                           {businessData.hours.schedule.map((schedule: Schedule, index: number) => (
-                            <div key={index} className="flex justify-between min-w-[200px]">
-                              <span className="font-medium">{schedule.day}:</span>
-                              <span className="ml-4">
+                                <div key={index} className="flex justify-between items-center">
+                                  <span className="font-medium text-white/90">{schedule.day}:</span>
+                                  <span className="text-white ml-4">
                                 {schedule.periods && schedule.periods.length > 0 ? (
                                   schedule.periods.map((period: { open: string; close?: string }, i: number) => (
                                     <span key={i}>
@@ -375,6 +633,8 @@ export default function BusinessOverviewSection({
                 </div>
               </div>
             )}
+              </div>
+            </div>
           </div>
         </div>
       </div>

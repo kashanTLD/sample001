@@ -27,7 +27,7 @@ export default function Navbar({
       className="shadow-lg fixed w-full z-50 backdrop-blur-sm"
       style={{
         background: themeData
-          ? `linear-gradient(135deg, ${themeData.primaryColor}99, ${themeData.secondaryColor}99, #000000)`
+          ? `linear-gradient(135deg, #00000099, #00000099, #000000)`
           : "linear-gradient(135deg, #000000, #1f2937)",
       }}
     >

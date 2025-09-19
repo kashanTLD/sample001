@@ -1,14 +1,18 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import { useScrollAnimation, useStaggeredAnimation } from "@/hooks/useScrollAnimation";
+
 interface ServiceArea {
   city: string;
   region: string;
-  description: string;
+  description?: string;
 }
 
 interface ThemeData {
   primaryColor: string;
   secondaryColor: string;
+  accentColor?: string;
 }
 
 interface ServiceAreasSectionProps {
@@ -20,142 +24,451 @@ export default function ServiceAreasSection({
   serviceAreas,
   themeData,
 }: ServiceAreasSectionProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState<string>("all");
+  const [isClient, setIsClient] = useState(false);
+
+  const { ref: titleRef, isVisible: titleVisible } = useScrollAnimation<HTMLHeadingElement>({ threshold: 0.2 });
+  const { ref: descRef, isVisible: descVisible } = useScrollAnimation<HTMLParagraphElement>({ threshold: 0.2 });
+  const { ref: areasRef, visibleItems: areasVisible } = useStaggeredAnimation(serviceAreas?.length || 0, 150);
+
+  // Theme colors with fallbacks
+  const primaryColor = themeData?.primaryColor || '#000000';
+  const secondaryColor = themeData?.secondaryColor || '#666666';
+  const accentColor = themeData?.accentColor || primaryColor;
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   if (!serviceAreas || serviceAreas.length === 0) {
     return null;
   }
 
+  // Get unique regions for filtering
+  const regions = Array.from(new Set(serviceAreas.map(area => area.region)));
+
+  // Filter areas based on search and region
+  const filteredAreas = serviceAreas.filter(area => {
+    const matchesSearch = area.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         area.region.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (area.description && area.description.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesRegion = selectedRegion === "all" || area.region === selectedRegion;
+    return matchesSearch && matchesRegion;
+  });
+
   return (
-    <section className="py-12 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden bg-gray-100">
-      {/* Background decoration */}
-      <div
-        className="absolute top-0 right-0 w-96 h-96 opacity-10 rounded-full blur-3xl"
-        style={{
-          background: themeData
-            ? `radial-gradient(circle, ${themeData.primaryColor}20, transparent)`
-            : "rgba(59, 130, 246, 0.1)",
-        }}
-      ></div>
-      <div
-        className="absolute bottom-0 left-0 w-80 h-80 opacity-5 rounded-full blur-2xl"
-        style={{
-          background: themeData
-            ? `radial-gradient(circle, ${themeData.secondaryColor}20, transparent)`
-            : "rgba(16, 185, 129, 0.1)",
-        }}
-      ></div>
+    <section
+      id="service-areas"
+      className="relative min-h-screen overflow-hidden"
+      style={{
+        background: `linear-gradient(135deg,
+          ${primaryColor}05 0%,
+          ${secondaryColor}08 25%,
+          ${primaryColor}10 50%,
+          ${secondaryColor}06 75%,
+          ${primaryColor}05 100%)`,
+        backgroundSize: '400% 400%',
+        animation: 'gradient-shift 18s ease infinite'
+      }}
+    >
+      {/* Dynamic Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Large floating orbs */}
+        <div
+          className="absolute w-96 h-96 sm:w-[500px] sm:h-[500px] rounded-full blur-3xl animate-float-slow"
+          style={{
+            left: `${10 + (isClient ? Math.sin(Date.now() / 20000) * 3 : 0)}%`,
+            top: `${15 + (isClient ? Math.cos(Date.now() / 25000) * 2 : 0)}%`,
+            background: `radial-gradient(circle, ${primaryColor}15 0%, ${primaryColor}08 30%, transparent 70%)`,
+            filter: 'blur(60px)',
+            boxShadow: `0 0 80px ${primaryColor}10`
+          }}
+        ></div>
 
-      <div className="px-4 sm:px-6 md:px-10 lg:px-20 relative">
-        {/* Header */}
-        <div className="text-center mb-8 sm:mb-12 md:mb-16">
-          <h2
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold mb-4 sm:mb-6"
-            style={{
-              background: themeData
-                ? `linear-gradient(135deg, ${themeData.primaryColor}, ${themeData.secondaryColor})`
-                : "linear-gradient(135deg, #1f2937, #374151)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            Service Areas
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
-            We proudly serve communities across the region, bringing
-            professional services directly to your neighborhood.
-          </p>
-        </div>
+        <div
+          className="absolute w-80 h-80 sm:w-[400px] sm:h-[400px] rounded-full blur-3xl animate-float-reverse"
+          style={{
+            right: `${15 + (isClient ? Math.sin(Date.now() / 30000) * 4 : 0)}%`,
+            bottom: `${20 + (isClient ? Math.cos(Date.now() / 35000) * 3 : 0)}%`,
+            background: `radial-gradient(circle, ${secondaryColor}12 0%, ${secondaryColor}06 30%, transparent 70%)`,
+            filter: 'blur(50px)',
+            boxShadow: `0 0 70px ${secondaryColor}08`
+          }}
+        ></div>
 
-        {/* Service Areas Grid */}
-        <div className="flex flex-wrap gap-8 items-center justify-center">
-          {serviceAreas.map((area, index) => (
+        {/* Floating geometric shapes */}
+        {[...Array(10)].map((_, i) => {
+          const positions = [
+            { left: 5, top: 10 },
+            { left: 95, top: 15 },
+            { left: 10, top: 90 },
+            { left: 90, top: 85 },
+            { left: 50, top: 5 },
+            { left: 25, top: 95 },
+            { left: 75, top: 20 },
+            { left: 20, top: 70 },
+            { left: 80, top: 60 },
+            { left: 40, top: 30 },
+          ];
+          const pos = positions[i] || { left: 50, top: 50 };
+
+          return (
             <div
-              key={index}
-              className="group bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 border border-gray-100 w-full md:w-[500px] md:h-[400px justify-center]"
+              key={i}
+              className="absolute w-3 h-3 sm:w-4 sm:h-4 rounded-full animate-pulse"
+              style={{
+                left: `${pos.left}%`,
+                top: `${pos.top}%`,
+                animationDelay: `${i * 0.6}s`,
+                animationDuration: `${2.5 + (i * 0.2)}s`,
+                background: i % 3 === 0 ? `${primaryColor}40` : i % 3 === 1 ? `${secondaryColor}35` : `${accentColor}30`,
+                filter: 'blur(0.5px)',
+                boxShadow: `0 0 8px ${i % 3 === 0 ? primaryColor : i % 3 === 1 ? secondaryColor : accentColor}20`
+              }}
+            ></div>
+          );
+        })}
+
+        {/* Gradient mesh overlay */}
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            background: `radial-gradient(ellipse at top left, ${primaryColor}08 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom right, ${secondaryColor}06 0%, transparent 50%)`,
+            mixBlendMode: 'multiply'
+          }}
+        ></div>
+      </div>
+
+      <div className="relative z-10 min-h-screen">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          {/* Section Header */}
+          <div className="text-center mb-16 lg:mb-20">
+            <h2
+              ref={titleRef}
+              className={`text-display-lg sm:text-display-xl md:text-display-xl lg:text-display-xl mb-6 transition-all duration-1000 ${
+                titleVisible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-8"
+              }`}
+              style={{
+                color: primaryColor,
+                textShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
+              }}
             >
-              {/* Location Icon */}
+              Service Areas
+            </h2>
+            <p
+              ref={descRef}
+              className={`text-description-lg sm:text-description-xl md:text-description-xl max-w-4xl mx-auto leading-relaxed transition-all duration-1000 delay-200 ${
+                descVisible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-8"
+              }`}
+              style={{
+                color: secondaryColor,
+                textShadow: '0 1px 5px rgba(0, 0, 0, 0.1)'
+              }}
+            >
+              We proudly serve communities across the region, bringing professional services directly to your neighborhood.
+            </p>
+          </div>
+
+          {/* Search and Filter Controls */}
+          <div className="max-w-4xl mx-auto mb-12">
+            <div className="flex flex-col lg:flex-row gap-6">
+              {/* Search Bar */}
+              <div className="flex-1">
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <svg
+                      className="w-5 h-5"
+                      style={{ color: secondaryColor }}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      />
+                    </svg>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Search cities or regions..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-12 pr-4 py-4 bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl text-white placeholder:text-white/60 focus:bg-white/15 focus:border-white/30 transition-all duration-300"
+                    style={{
+                      boxShadow: `0 10px 30px ${primaryColor}10`
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Region Filter */}
+              <div className="lg:w-64">
+                <select
+                  value={selectedRegion}
+                  onChange={(e) => setSelectedRegion(e.target.value)}
+                  className="w-full px-4 py-4 bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl text-white focus:bg-white/15 focus:border-white/30 transition-all duration-300"
+                  style={{
+                    boxShadow: `0 10px 30px ${primaryColor}10`
+                  }}
+                >
+                  <option value="all" style={{ background: primaryColor, color: '#ffffff' }}>All Regions</option>
+                  {regions.map((region) => (
+                    <option key={region} value={region} style={{ background: primaryColor, color: '#ffffff' }}>
+                      {region}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Service Areas Grid */}
+          <div ref={areasRef} className="max-w-7xl mx-auto">
+            <div className="flex flex-wrap items-center justify-center w-full gap-8">
+              {filteredAreas.map((area, index) => (
+                <div
+                  key={index}
+                  className={`group relative transition-all duration-1000 w-[300px] md:w-[400px] ${
+                    areasVisible.includes(index)
+                      ? "opacity-100 translate-y-0 scale-100"
+                      : "opacity-0 translate-y-12 scale-95"
+                  }`}
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  {/* Service Area Card */}
+                  <div
+                    className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-500 transform hover:-translate-y-2 hover:scale-105 overflow-hidden"
+                    style={{
+                      boxShadow: `0 15px 35px ${primaryColor}15`
+                    }}
+                  >
+                    {/* Location Icon */}
+                    <div
+                      className="w-16 h-16 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg"
+                      style={{
+                        background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                        boxShadow: `0 8px 25px ${primaryColor}30`
+                      }}
+                    >
+                      <svg
+                        className="w-8 h-8 text-white"
+                        fill="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                      </svg>
+                    </div>
+
+                    {/* Content */}
+                    <div className="mb-6">
+                      <h3
+                        className="text-heading-md font-bold mb-2 transition-colors duration-300"
+                        style={{
+                          color: primaryColor,
+                          textShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                        }}
+                      >
+                        {area.city}
+                      </h3>
+                      <p
+                        className="text-label-lg font-semibold mb-4 transition-colors duration-300"
+                        style={{
+                          color: secondaryColor,
+                          textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)'
+                        }}
+                      >
+                        {area.region}
+                      </p>
+                      {area.description && (
+                        <p
+                          className="text-body-sm leading-relaxed transition-colors duration-300"
+                          style={{
+                            color: secondaryColor,
+                            textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)'
+                          }}
+                        >
+                          {area.description}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Service Status Indicator */}
+                    <div className="flex items-center space-x-2 mb-4">
+                      <div
+                        className="w-3 h-3 rounded-full animate-pulse"
+                        style={{ background: primaryColor }}
+                      ></div>
+                      <span
+                        className="text-label-sm font-medium"
+                        style={{ color: primaryColor }}
+                      >
+                        Currently Serving
+                      </span>
+                    </div>
+
+                    {/* Decorative Elements */}
+                    <div className="absolute -top-2 -right-2 w-4 h-4 rounded-full animate-pulse"
+                         style={{ background: primaryColor, animationDelay: `${index * 0.5}s` }}></div>
+                    <div className="absolute -bottom-2 -left-2 w-3 h-3 rounded-full animate-pulse"
+                         style={{ background: secondaryColor, animationDelay: `${index * 0.7}s` }}></div>
+
+                    {/* Hover Glow Effect */}
+                    <div
+                      className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-300 pointer-events-none"
+                      style={{
+                        background: `radial-gradient(circle, ${primaryColor}40 0%, transparent 70%)`,
+                        filter: 'blur(20px)'
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* No Results Message */}
+            {filteredAreas.length === 0 && (searchTerm || selectedRegion !== "all") && (
+              <div className="text-center py-16">
+                <div
+                  className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                    boxShadow: `0 15px 35px ${primaryColor}30`
+                  }}
+                >
+                  <svg
+                    className="w-10 h-10 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                </div>
+                <h3
+                  className="text-heading-md font-bold mb-2"
+                  style={{ color: primaryColor }}
+                >
+                  No areas found
+                </h3>
+                <p
+                  className="text-body-md"
+                  style={{ color: secondaryColor }}
+                >
+                  Try adjusting your search or filter criteria
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Enhanced Call to Action */}
+          <div className="text-center mt-20">
+            <div
+              className="relative bg-white/10 backdrop-blur-xl rounded-3xl p-8 lg:p-12 border border-white/20 mx-auto max-w-4xl"
+              style={{
+                boxShadow: `0 20px 40px ${primaryColor}15`
+              }}
+            >
               <div
-                className="w-16 h-16 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300"
+                className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-8"
                 style={{
-                  background: themeData
-                    ? `linear-gradient(135deg, ${themeData.primaryColor}15, ${themeData.secondaryColor}15)`
-                    : "linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(16, 185, 129, 0.1))",
+                  background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                  boxShadow: `0 15px 35px ${primaryColor}30`
                 }}
               >
                 <svg
-                  className="w-8 h-8"
-                  fill="currentColor"
+                  className="w-10 h-10 text-white"
+                  fill="none"
+                  stroke="currentColor"
                   viewBox="0 0 24 24"
-                  style={{ color: themeData?.primaryColor || "#3b82f6" }}
                 >
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
                 </svg>
               </div>
-
-              {/* Content */}
-              <div>
-                <h3 className="text-2xl font-bold mb-2 text-gray-900">
-                  {area.city}
-                </h3>
-                <p
-                  className="text-lg font-semibold mb-4"
-                  style={{ color: themeData?.primaryColor || "#3b82f6" }}
-                >
-                  {area.region}
-                </p>
-                <p className="text-gray-600 leading-relaxed">
-                  {area.description}
-                </p>
-              </div>
-
-              {/* Hover Effect Border */}
-              <div
-                className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                style={{
-                  background: themeData
-                    ? `linear-gradient(135deg, ${themeData.primaryColor}10, ${themeData.secondaryColor}10)`
-                    : "linear-gradient(135deg, rgba(59, 130, 246, 0.05), rgba(16, 185, 129, 0.05))",
-                  border: `2px solid ${themeData?.primaryColor || "#3b82f6"}20`,
-                }}
-              ></div>
-            </div>
-          ))}
-        </div>
-
-        {/* Call to Action */}
-        <div className="text-center mt-16">
-          <div className="bg-white rounded-2xl p-8 shadow-lg border border-gray-100 max-w-2xl mx-auto">
-            <h3 className="text-xl sm:text-2xl md:text-2xl lg:text-2xl font-bold mb-4 text-gray-900">
-              Don&apos;t See Your Area?
-            </h3>
-            <p className="text-gray-600 mb-6">
-              We&apos;re always expanding our service areas. Contact us to discuss
-              availability in your location.
-            </p>
-            <a
-              href="#contact"
-              className="inline-flex items-center px-8 py-4 rounded-full font-semibold text-white transition-all duration-300 transform hover:scale-105 hover:shadow-lg"
-              style={{
-                background: themeData
-                  ? `linear-gradient(135deg, ${themeData.primaryColor}, ${themeData.secondaryColor})`
-                  : "linear-gradient(135deg, #3b82f6, #10b981)",
-              }}
-            >
-              Contact Us
-              <svg
-                className="w-5 h-5 ml-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
+              
+              <h3
+                className="text-heading-lg font-bold mb-4"
+                style={{ color: primaryColor }}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M17 8l4 4m0 0l-4 4m4-4H3"
-                />
-              </svg>
-            </a>
+                Don&apos;t See Your Area?
+              </h3>
+              <p
+                className="text-body-md mb-8 max-w-2xl mx-auto"
+                style={{ color: secondaryColor }}
+              >
+                We&apos;re always expanding our service areas. Contact us to discuss availability in your location and we&apos;ll do our best to accommodate your needs.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <a
+                  href="#contact"
+                  className="group relative inline-flex items-center px-8 py-4 text-label-lg font-bold text-white rounded-2xl shadow-2xl transform transition-all duration-500 hover:scale-105 hover:-translate-y-1 overflow-hidden"
+                  style={{
+                    background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                    boxShadow: `0 15px 35px ${primaryColor}30`
+                  }}
+                >
+                  <span className="relative z-10 flex items-center">
+                    <svg className="mr-3 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    Contact Us
+                  </span>
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"
+                    style={{ background: 'rgba(255, 255, 255, 0.2)' }}
+                  ></div>
+                </a>
+                
+                <a
+                  href="tel:+1-800-555-0123"
+                  className="group relative inline-flex items-center px-8 py-4 text-label-lg font-bold rounded-2xl border-2 transition-all duration-500 hover:scale-105 hover:-translate-y-1"
+                  style={{
+                    color: primaryColor,
+                    borderColor: primaryColor,
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    backdropFilter: 'blur(10px)'
+                  }}
+                >
+                  <span className="relative z-10 flex items-center">
+                    <svg className="mr-3 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    Call Now
+                  </span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>

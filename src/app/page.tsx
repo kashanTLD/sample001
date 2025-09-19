@@ -148,6 +148,8 @@ export default async function Home() {
                     img.slotName === "hero-image-1" || img.category === "hero"
                 )?.imageUrl
               }
+              images={landingPageData.images || []}
+              theme={landingPageData.themeData}
             />
           )}
 
@@ -174,6 +176,7 @@ export default async function Home() {
                   (img) => img.slotName === "about" || img.category === "about"
                 )?.imageUrl
               }
+              images={landingPageData.images || []}
               theme={landingPageData.themeData}
             />
           )}
@@ -248,6 +251,7 @@ export default async function Home() {
               title={landingPageData.content.faq.title}
               description={landingPageData.content.faq.description}
               questions={landingPageData.content.faq.questions}
+              theme={landingPageData.themeData}
             />
           )}
 

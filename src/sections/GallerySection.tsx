@@ -2,7 +2,11 @@
 
 import { Image } from "@/types/template";
 import NextImage from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+  useScrollAnimation,
+  useStaggeredAnimation,
+} from "@/hooks/useScrollAnimation";
 
 interface GalleryImage {
   id: string;
@@ -17,13 +21,42 @@ interface GallerySectionProps {
   title: string;
   description: string;
   images?: Image[];
+  theme?: {
+    primaryColor: string;
+    secondaryColor: string;
+    accentColor?: string;
+  };
 }
 
 export default function GallerySection({
   title,
   description,
   images,
+  theme,
 }: GallerySectionProps) {
+  const { ref: titleRef, isVisible: titleVisible } =
+    useScrollAnimation<HTMLHeadingElement>({ threshold: 0.2 });
+  const { ref: descRef, isVisible: descVisible } =
+    useScrollAnimation<HTMLParagraphElement>({ threshold: 0.2 });
+  const { ref: gridRef, visibleItems } = useStaggeredAnimation(
+    8, // We'll show 8 images in the grid
+    150
+  );
+
+  // Theme colors with fallbacks
+  const primaryColor = theme?.primaryColor || '#000000';
+  const secondaryColor = theme?.secondaryColor || '#666666';
+  const accentColor = theme?.accentColor || primaryColor;
+
+  // Interactive state
+  const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
+  const [isClient, setIsClient] = useState(false);
+  const [hoveredImage, setHoveredImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   // Fallback sample images
   const galleryImages: Image[] =
     images && images.length > 0
@@ -84,67 +117,310 @@ export default function GallerySection({
             landingPageId: "default",
             createdAt: new Date().toISOString(),
           },
+          {
+            id: "6",
+            slotName: "gallery",
+            title: "Urban Landscape",
+            altText: "Modern city skyline",
+            imageUrl:
+              "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800",
+            category: "gallery",
+            landingPageId: "default",
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: "7",
+            slotName: "gallery",
+            title: "Forest Path",
+            altText: "Peaceful forest trail",
+            imageUrl:
+              "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800",
+            category: "gallery",
+            landingPageId: "default",
+            createdAt: new Date().toISOString(),
+          },
+          {
+            id: "8",
+            slotName: "gallery",
+            title: "Desert Dunes",
+            altText: "Golden sand dunes",
+            imageUrl:
+              "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800",
+            category: "gallery",
+            landingPageId: "default",
+            createdAt: new Date().toISOString(),
+          },
         ];
-
-  const [selectedImage, setSelectedImage] = useState<GalleryImage>(
-    galleryImages[0]
-  );
 
   return (
     <section
       id="gallery"
-      className="py-12 sm:py-16 md:py-20 lg:py-24 bg-gradient-to-br from-gray-100 via-gray-50 to-gray-200"
+      className="relative min-h-screen overflow-hidden"
+      style={{
+        background: `linear-gradient(135deg, 
+          ${primaryColor}05 0%, 
+          ${secondaryColor}08 25%, 
+          ${primaryColor}10 50%, 
+          ${secondaryColor}06 75%, 
+          ${primaryColor}05 100%)`,
+        backgroundSize: '400% 400%',
+        animation: 'gradient-shift 16s ease infinite'
+      }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-8 sm:mb-10 md:mb-12">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-4xl font-bold text-primary mb-4">{title}</h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
+      {/* Dynamic Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Large floating orbs */}
+        <div 
+          className="absolute w-96 h-96 sm:w-[500px] sm:h-[500px] rounded-full blur-3xl animate-float-slow"
+          style={{
+            left: `${20 + (isClient ? Math.sin(Date.now() / 12000) * 3 : 0)}%`,
+            top: `${15 + (isClient ? Math.cos(Date.now() / 15000) * 2 : 0)}%`,
+            background: `radial-gradient(circle, ${primaryColor}15 0%, ${primaryColor}08 30%, transparent 70%)`,
+            filter: 'blur(60px)',
+            boxShadow: `0 0 80px ${primaryColor}10`
+          }}
+        ></div>
+        
+        <div 
+          className="absolute w-80 h-80 sm:w-[400px] sm:h-[400px] rounded-full blur-3xl animate-float-reverse"
+          style={{
+            right: `${25 + (isClient ? Math.sin(Date.now() / 18000) * 4 : 0)}%`,
+            bottom: `${20 + (isClient ? Math.cos(Date.now() / 20000) * 3 : 0)}%`,
+            background: `radial-gradient(circle, ${secondaryColor}12 0%, ${secondaryColor}06 30%, transparent 70%)`,
+            filter: 'blur(50px)',
+            boxShadow: `0 0 70px ${secondaryColor}08`
+          }}
+        ></div>
+
+        {/* Floating geometric shapes */}
+        {[...Array(8)].map((_, i) => {
+          const positions = [
+            { left: 10, top: 20 },
+            { left: 90, top: 15 },
+            { left: 15, top: 80 },
+            { left: 85, top: 75 },
+            { left: 50, top: 10 },
+            { left: 30, top: 90 },
+            { left: 70, top: 25 },
+            { left: 25, top: 50 },
+          ];
+          const pos = positions[i] || { left: 50, top: 50 };
+          
+          return (
+            <div
+              key={i}
+              className="absolute w-3 h-3 sm:w-4 sm:h-4 rounded-full animate-pulse"
+              style={{
+                left: `${pos.left}%`,
+                top: `${pos.top}%`,
+                animationDelay: `${i * 0.6}s`,
+                animationDuration: `${2.5 + (i * 0.3)}s`,
+                background: i % 2 === 0 ? `${primaryColor}40` : `${secondaryColor}40`,
+                filter: 'blur(0.5px)',
+                boxShadow: `0 0 8px ${i % 2 === 0 ? primaryColor : secondaryColor}20`
+              }}
+            ></div>
+          );
+        })}
+
+        {/* Gradient mesh overlay */}
+        <div 
+          className="absolute inset-0 opacity-20"
+          style={{
+            background: `radial-gradient(ellipse at top left, ${primaryColor}08 0%, transparent 50%), 
+                        radial-gradient(ellipse at bottom right, ${secondaryColor}06 0%, transparent 50%)`,
+            mixBlendMode: 'multiply'
+          }}
+        ></div>
+      </div>
+
+      <div className="relative z-10 min-h-screen flex items-center">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          {/* Section Header */}
+          <div className="text-center mb-16 lg:mb-20">
+            <h2
+              ref={titleRef}
+              className={`text-display-lg sm:text-display-xl md:text-display-xl lg:text-display-xl mb-6 transition-all duration-1000 ${
+                titleVisible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-8"
+              }`}
+              style={{ 
+                color: primaryColor,
+                textShadow: '0 2px 10px rgba(0, 0, 0, 0.1)'
+              }}
+            >
+              {title}
+            </h2>
+            <p
+              ref={descRef}
+              className={`text-description-lg sm:text-description-xl md:text-description-xl max-w-4xl mx-auto leading-relaxed transition-all duration-1000 delay-200 ${
+                descVisible
+                  ? "opacity-100 translate-y-0"
+                  : "opacity-0 translate-y-8"
+              }`}
+              style={{ 
+                color: secondaryColor,
+                textShadow: '0 1px 5px rgba(0, 0, 0, 0.1)'
+              }}
+            >
             {description}
           </p>
         </div>
 
-        {/* Main Layout */}
-        <div className="flex flex-col lg:flex-row items-start gap-6">
-          {/* Large Selected Image */}
-          <div className="flex-1 rounded-2xl overflow-hidden shadow-xl">
-            <NextImage
-              src={selectedImage.imageUrl}
-              alt={selectedImage.altText}
-              width={800}
-              height={500}
-              className="w-full h-[500px] object-cover"
-            />
-          </div>
-
-          {/* Thumbnails */}
-          <div className="flex lg:flex-col gap-4 w-full lg:w-64">
-            {galleryImages.map((image) => (
-              <button
+          {/* Innovative Gallery Grid */}
+          <div
+            ref={gridRef}
+            className="flex flex-wrap gap-5 md:gap-8 items-center justify-center w-full"
+          >
+            {galleryImages.slice(0, 8).map((image, index) => (
+              <div
                 key={image.id}
-                onClick={() => setSelectedImage(image)}
-                className={`relative rounded-xl overflow-hidden shadow-md border-2 transition-all duration-300 ${
-                  selectedImage.id === image.id
-                    ? "border-gray-800 scale-105"
-                    : "border-transparent hover:scale-105"
+                className={`group relative transition-all duration-1000 ${
+                  visibleItems.includes(index)
+                    ? "opacity-100 translate-y-0 scale-100"
+                    : "opacity-0 translate-y-12 scale-95"
                 }`}
+                style={{ animationDelay: `${index * 0.15}s` }}
+                onMouseEnter={() => setHoveredImage(image.id)}
+                onMouseLeave={() => setHoveredImage(null)}
               >
+                {/* Gallery Card */}
+                <div 
+                  className="relative bg-white/10 backdrop-blur-lg rounded-3xl overflow-hidden border border-white/20 hover:bg-white/15 transition-all duration-500 transform hover:-translate-y-2 hover:scale-105 cursor-pointer h-[500px] w-[350px]"
+                onClick={() => setSelectedImage(image)}
+                  style={{
+                    boxShadow: hoveredImage === image.id 
+                      ? `0 25px 50px ${primaryColor}20, 0 0 0 1px ${primaryColor}30`
+                      : `0 10px 30px ${primaryColor}10`
+                  }}
+                >
+                  {/* Image Container */}
+                  <div className="relative aspect-square overflow-hidden">
                 <NextImage
                   src={image.imageUrl}
                   alt={image.altText}
-                  width={256}
-                  height={112}
-                  className="w-full h-28 object-cover"
-                />
-                {/* Overlay on hover */}
-                <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-center justify-center text-white text-sm font-medium">
+                      width={400}
+                      height={400}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+                    
+                    {/* Hover Overlay */}
+                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
+                        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    {/* Image Badge */}
+                    <div 
+                      className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold"
+                      style={{
+                        background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                        color: '#ffffff'
+                      }}
+                    >
+                      {index + 1}
+                    </div>
+                  </div>
+
+                  {/* Image Info */}
+                  <div className="p-4">
+                    <h3 
+                      className="text-heading-sm font-bold mb-2 transition-colors duration-300"
+                      style={{ 
+                        color: primaryColor,
+                        textShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                      }}
+                    >
                   {image.title}
+                    </h3>
+                    <p 
+                      className="text-body-sm transition-colors duration-300"
+                      style={{ 
+                        color: secondaryColor,
+                        textShadow: '0 1px 2px rgba(0, 0, 0, 0.1)'
+                      }}
+                    >
+                      {image.altText}
+                    </p>
+                  </div>
+
+                  {/* Decorative Elements */}
+                  <div className="absolute -top-2 -right-2 w-4 h-4 rounded-full animate-pulse"
+                       style={{ background: primaryColor, animationDelay: `${index * 0.5}s` }}></div>
+                  <div className="absolute -bottom-2 -left-2 w-3 h-3 rounded-full animate-pulse"
+                       style={{ background: secondaryColor, animationDelay: `${index * 0.7}s` }}></div>
                 </div>
-              </button>
+
+                {/* Hover Glow Effect */}
+                {hoveredImage === image.id && (
+                  <div 
+                    className="absolute inset-0 rounded-3xl blur-xl opacity-30 -z-10 transition-opacity duration-300"
+                    style={{
+                      background: `radial-gradient(circle, ${primaryColor}40 0%, transparent 70%)`,
+                      filter: 'blur(20px)'
+                    }}
+                  ></div>
+                )}
+                </div>
             ))}
           </div>
+
+         
         </div>
       </div>
+
+      {/* Image Modal */}
+      {selectedImage && (
+        <div 
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div 
+            className="relative max-w-4xl max-h-[90vh] rounded-3xl overflow-hidden shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <NextImage
+              src={selectedImage.imageUrl}
+              alt={selectedImage.altText}
+              width={1200}
+              height={800}
+              className="w-full h-full object-contain"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+            
+            {/* Modal Content */}
+            <div className="absolute bottom-0 left-0 right-0 p-6">
+              <h3 
+                className="text-heading-lg font-bold mb-2"
+                style={{ color: '#ffffff' }}
+              >
+                {selectedImage.title}
+              </h3>
+              <p 
+                className="text-body-md"
+                style={{ color: 'rgba(255, 255, 255, 0.8)' }}
+              >
+                {selectedImage.altText}
+              </p>
+            </div>
+
+            {/* Close Button */}
+            <button
+              onClick={() => setSelectedImage(null)}
+              className="absolute top-4 right-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/30 transition-colors duration-300"
+            >
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+        </div>
+      </div>
+      )}
     </section>
   );
 }

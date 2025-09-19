@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useScrollAnimation, useStaggeredAnimation } from "@/hooks/useScrollAnimation";
+import { useState, useEffect } from "react";
 
 interface SocialLink {
   platform: string;
@@ -12,6 +13,7 @@ interface SocialLink {
 interface ThemeData {
   primaryColor: string;
   secondaryColor: string;
+  accentColor?: string;
 }
 
 interface ServiceArea {
@@ -52,10 +54,27 @@ export default function FooterSection({
 }: FooterSectionProps) {
   const { ref: footerRef, isVisible: footerVisible } =
     useScrollAnimation<HTMLElement>({ threshold: 0.1 });
-  const { ref: serviceAreasRef } = useStaggeredAnimation(
+  const { ref: serviceAreasRef, visibleItems: serviceAreasVisible } = useStaggeredAnimation(
     businessData?.serviceAreas?.length || 0,
     100
   );
+  const { ref: socialRef, visibleItems: socialVisible } = useStaggeredAnimation(
+    businessData?.socialLinks?.length || 0,
+    150
+  );
+
+  // Theme colors with fallbacks
+  const primaryColor = themeData?.primaryColor || '#000000';
+  const secondaryColor = themeData?.secondaryColor || '#666666';
+  const accentColor = themeData?.accentColor || primaryColor;
+
+  // Interactive state
+  const [isClient, setIsClient] = useState(false);
+  const [hoveredSocial, setHoveredSocial] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const getSocialIcon = (platform: string) => {
     const platformLower = platform.toLowerCase();
@@ -95,35 +114,87 @@ export default function FooterSection({
     <footer
       ref={footerRef}
       id="contact"
-      className="py-12 sm:py-16 md:py-20 lg:py-24 relative overflow-hidden"
+      className="relative py-16 sm:py-20 lg:py-24 overflow-hidden"
       style={{
-        background: themeData
-          ? `linear-gradient(135deg, ${themeData.primaryColor}dd, ${themeData.secondaryColor}dd, #000000)`
-          : "#1f2937",
+        background: `linear-gradient(135deg, 
+          ${primaryColor} 0%, 
+          ${secondaryColor} 25%, 
+          ${primaryColor} 50%, 
+          ${secondaryColor} 75%, 
+          ${primaryColor} 100%)`,
+        backgroundSize: '400% 400%',
+        animation: 'gradient-shift 25s ease infinite'
       }}
     >
-      {/* Background decoration */}
-      <div
-        className="absolute top-0 left-0 w-96 h-96 opacity-5 rounded-full blur-3xl animate-pulse"
+      {/* Subtle Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        {/* Smaller floating orbs */}
+        <div 
+          className="absolute w-64 h-64 sm:w-80 sm:h-80 rounded-full blur-3xl animate-float-slow opacity-20"
+          style={{
+            left: `${20 + (isClient ? Math.sin(Date.now() / 30000) * 2 : 0)}%`,
+            top: `${15 + (isClient ? Math.cos(Date.now() / 35000) * 1 : 0)}%`,
+            background: `radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%)`,
+            filter: 'blur(60px)'
+          }}
+        ></div>
+        
+        <div 
+          className="absolute w-48 h-48 sm:w-64 sm:h-64 rounded-full blur-3xl animate-float-reverse opacity-15"
         style={{
-          background: themeData
-            ? `radial-gradient(circle, ${themeData.primaryColor}40, transparent)`
-            : "rgba(255,255,255,0.1)",
-        }}
-      />
-      <div
-        className="absolute bottom-0 right-0 w-80 h-80 opacity-3 rounded-full blur-2xl animate-bounce"
-        style={{
-          background: themeData
-            ? `radial-gradient(circle, ${themeData.secondaryColor}40, transparent)`
-            : "rgba(255,255,255,0.05)",
-        }}
-      />
+            right: `${25 + (isClient ? Math.sin(Date.now() / 40000) * 3 : 0)}%`,
+            bottom: `${20 + (isClient ? Math.cos(Date.now() / 45000) * 2 : 0)}%`,
+            background: `radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%)`,
+            filter: 'blur(50px)'
+          }}
+        ></div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        {/* Logo + Business Info */}
-        <div className="flex flex-col lg:flex-row md:items-start justify-around gap-8 mb-12">
-          <div className="text-start flex flex-col">
+        {/* Fewer floating dots */}
+        {[...Array(6)].map((_, i) => {
+          const positions = [
+            { left: 10, top: 20 },
+            { left: 90, top: 15 },
+            { left: 15, top: 80 },
+            { left: 85, top: 75 },
+            { left: 50, top: 10 },
+            { left: 30, top: 90 },
+          ];
+          const pos = positions[i] || { left: 50, top: 50 };
+          
+          return (
+            <div
+              key={i}
+              className="absolute w-2 h-2 sm:w-3 sm:h-3 rounded-full animate-pulse opacity-30"
+        style={{
+                left: `${pos.left}%`,
+                top: `${pos.top}%`,
+                animationDelay: `${i * 1}s`,
+                animationDuration: `${3 + (i * 0.5)}s`,
+                background: 'rgba(255, 255, 255, 0.6)',
+                filter: 'blur(0.5px)'
+              }}
+            ></div>
+          );
+        })}
+      </div>
+
+      <div className="relative z-10">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Main Footer Content */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+            {/* Business Info Section */}
+            <div className="md:col-span-2 lg:col-span-1">
+              <div 
+                className={`relative bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20 transition-all duration-1000 ${
+                  footerVisible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-8"
+                }`}
+                style={{
+                  boxShadow: `0 15px 30px ${primaryColor}15`
+                }}
+              >
+                {/* Logo */}
             {logoImage && (
               <div className="mb-6">
                 <Image
@@ -131,125 +202,335 @@ export default function FooterSection({
                   alt={`${businessName} logo`}
                   width={200}
                   height={64}
-                  className="h-16 w-auto mx-auto lg:mx-0 hover:scale-105 transition-transform duration-300"
+                      className="h-12 w-auto hover:scale-105 transition-transform duration-300"
                 />
               </div>
             )}
-            <h3 className="text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white mb-4 hover:scale-105 transition-transform duration-300">
+
+                {/* Business Name */}
+                <h3 
+                  className="text-heading-md font-bold mb-3"
+                  style={{ color: '#ffffff' }}
+                >
               {businessName}
             </h3>
-            <h1>
-              {" "}
+
+                {/* Business Description */}
               {businessDescription && (
-                <p className="text-lg text-white/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                  <p 
+                    className="text-body-sm leading-relaxed mb-6"
+                    style={{ color: 'rgba(255, 255, 255, 0.8)' }}
+                  >
                   {businessDescription}
                 </p>
               )}
-            </h1>
+
             {/* Social Links */}
-            {businessData?.socialLinks &&
-              businessData.socialLinks.length > 0 && (
-                <div className="">
-                  <div className="flex space-x-4 mt-5">
+                {businessData?.socialLinks && businessData.socialLinks.length > 0 && (
+                  <div ref={socialRef}>
+                    <h4 
+                      className="text-label-sm font-semibold mb-3"
+                      style={{ color: '#ffffff' }}
+                    >
+                      Follow Us
+                    </h4>
+                    <div className="flex space-x-3">
                     {businessData.socialLinks.map((social, index) => {
                       const iconPath = getSocialIcon(social.platform);
                       return (
                         <a
                           key={index}
                           href={social.url}
-                          className="text-white/80 hover:text-white transition-colors p-3 rounded-full hover:bg-white/20 hover:scale-110 hover:shadow-lg transition-all duration-300"
+                            className={`group relative transition-all duration-500 ${
+                              socialVisible.includes(index)
+                                ? "opacity-100 translate-y-0"
+                                : "opacity-0 translate-y-4"
+                            }`}
+                            style={{ animationDelay: `${index * 0.1}s` }}
                           target="_blank"
                           rel="noopener noreferrer"
                           title={`Follow us on ${social.platform}`}
+                            onMouseEnter={() => setHoveredSocial(social.platform)}
+                            onMouseLeave={() => setHoveredSocial(null)}
+                          >
+                            <div 
+                              className="w-10 h-10 rounded-lg flex items-center justify-center transition-all duration-300 hover:scale-110 hover:-translate-y-1"
+                              style={{
+                                background: hoveredSocial === social.platform 
+                                  ? `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`
+                                  : 'rgba(255, 255, 255, 0.1)',
+                                boxShadow: hoveredSocial === social.platform 
+                                  ? `0 6px 20px ${primaryColor}30`
+                                  : '0 3px 10px rgba(255, 255, 255, 0.1)'
+                              }}
                         >
                           {iconPath ? (
                             <svg
-                              className="w-6 h-6"
+                                  className="w-5 h-5 text-white"
                               fill="currentColor"
                               viewBox="0 0 24 24"
                             >
                               {iconPath}
                             </svg>
                           ) : (
-                            <span className="text-sm">{social.platform}</span>
+                                <span className="text-xs text-white">{social.platform}</span>
                           )}
+                            </div>
                         </a>
                       );
                     })}
                   </div>
                 </div>
               )}
+              </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-5">
-            <div className="">
-              <h3
-                className={`text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white md:text-center mb-8 transition-all duration-1000 ${
+            {/* Quick Links Section */}
+            <div>
+              <div 
+                className={`relative bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20 transition-all duration-1000 delay-200 ${
                   footerVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-8"
                 }`}
+                style={{
+                  boxShadow: `0 15px 30px ${secondaryColor}15`
+                }}
+              >
+                <h4 
+                  className="text-heading-sm font-bold mb-6"
+                  style={{ color: '#ffffff' }}
               >
                 Quick Links
-              </h3>
+                </h4>
 
-              <div className="flex flex-col gap-2 md:items-center">
-                <Link href={"#home"}>Home</Link>
-                <Link href={"#about"}>About</Link>
-                <Link href={"#services"}>Services</Link>
-                <Link href={"#testimoinials"}>Testimonials</Link>
-                <Link href={"#contact"}>Contact</Link>
+                <div className="space-y-3">
+                  {[
+                    { href: "#home", label: "Home" },
+                    { href: "#about", label: "About" },
+                    { href: "#services", label: "Services" },
+                    { href: "#testimonials", label: "Testimonials" },
+                    { href: "#gallery", label: "Gallery" },
+                    { href: "#contact", label: "Contact" }
+                  ].map((link, index) => (
+                    <Link
+                      key={index}
+                      href={link.href}
+                      className="group flex items-center space-x-3 transition-all duration-300 hover:translate-x-2"
+                    >
+                      <div 
+                        className="w-1.5 h-1.5 rounded-full transition-all duration-300 group-hover:scale-125"
+                        style={{ background: primaryColor }}
+                      ></div>
+                      <span 
+                        className="text-body-sm transition-colors duration-300"
+                        style={{ color: 'rgba(255, 255, 255, 0.8)' }}
+                      >
+                        {link.label}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
-            {/* Service Areas */}
-            {businessData?.serviceAreas &&
-              businessData.serviceAreas.length > 0 && (
-                <div className="mb-12">
-                  <h3
-                    className={`text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white md:text-center mb-8 transition-all duration-1000 ${
+
+            {/* Contact Info Section */}
+            <div>
+              <div 
+                className={`relative bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20 transition-all duration-1000 delay-400 ${
+                  footerVisible
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-8"
+                }`}
+                style={{
+                  boxShadow: `0 15px 30px ${accentColor}15`
+                }}
+              >
+                <h4 
+                  className="text-heading-sm font-bold mb-6"
+                  style={{ color: '#ffffff' }}
+                >
+                  Contact Info
+                </h4>
+
+                <div className="space-y-4">
+                  {/* Email */}
+                  <div className="flex items-start space-x-3">
+                    <div 
+                      className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                        boxShadow: `0 3px 10px ${primaryColor}30`
+                      }}
+                    >
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p 
+                        className="text-label-xs font-semibold"
+                        style={{ color: 'rgba(255, 255, 255, 0.9)' }}
+                      >
+                        Email
+                      </p>
+                      <p 
+                        className="text-body-xs"
+                        style={{ color: '#ffffff' }}
+                      >
+                        {businessData?.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Phone */}
+                  <div className="flex items-start space-x-3">
+                    <div 
+                      className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                        boxShadow: `0 3px 10px ${primaryColor}30`
+                      }}
+                    >
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <p 
+                        className="text-label-xs font-semibold"
+                        style={{ color: 'rgba(255, 255, 255, 0.9)' }}
+                      >
+                        Phone
+                      </p>
+                      <p 
+                        className="text-body-xs"
+                        style={{ color: '#ffffff' }}
+                      >
+                        {businessData?.phone}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Address */}
+                  <div className="flex items-start space-x-3">
+                    <div 
+                      className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
+                        boxShadow: `0 3px 10px ${primaryColor}30`
+                      }}
+                    >
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path
+                          fillRule="evenodd"
+                          d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </div>
+                    <div>
+                      <p 
+                        className="text-label-xs font-semibold"
+                        style={{ color: 'rgba(255, 255, 255, 0.9)' }}
+                      >
+                        Address
+                      </p>
+                      <div 
+                        className="text-body-xs"
+                        style={{ color: '#ffffff' }}
+                      >
+                        <div>{businessData?.address.street}</div>
+                        <div>
+                          {businessData?.address.city}, {businessData?.address.state} {businessData?.address.zipCode}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Service Areas Section */}
+            {businessData?.serviceAreas && businessData.serviceAreas.length > 0 && (
+              <div>
+                <div 
+                  className={`relative bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20 transition-all duration-1000 delay-600 ${
                       footerVisible
                         ? "opacity-100 translate-y-0"
                         : "opacity-0 translate-y-8"
                     }`}
+                  style={{
+                    boxShadow: `0 15px 30px ${primaryColor}15`
+                  }}
+                >
+                  <h4 
+                    className="text-heading-sm font-bold mb-6"
+                    style={{ color: '#ffffff' }}
                   >
                     Service Areas
-                  </h3>
+                  </h4>
                   <div
                     ref={serviceAreasRef}
-                    className="flex flex-col gap-4 md:items-center justify-center"
+                    className="space-y-3"
                   >
-                    {businessData.serviceAreas.map((area, index) => (
-                      <div key={index}>{area.city}</div>
+                    {businessData.serviceAreas.slice(0, 6).map((area, index) => (
+                      <div
+                        key={index}
+                        className={`group relative bg-white/5 backdrop-blur-sm rounded-lg p-3 border border-white/10 transition-all duration-500 hover:bg-white/10 hover:scale-105 ${
+                          serviceAreasVisible.includes(index)
+                            ? "opacity-100 translate-y-0"
+                            : "opacity-0 translate-y-4"
+                        }`}
+                        style={{ animationDelay: `${index * 0.1}s` }}
+                      >
+                        <h5 
+                          className="text-label-sm font-semibold mb-1"
+                          style={{ color: '#ffffff' }}
+                        >
+                          {area.city}
+                        </h5>
+                        <p 
+                          className="text-caption"
+                          style={{ color: 'rgba(255, 255, 255, 0.7)' }}
+                        >
+                          {area.region}
+                        </p>
+                      </div>
                     ))}
+                    {businessData.serviceAreas.length > 6 && (
+                      <p 
+                        className="text-caption text-center"
+                        style={{ color: 'rgba(255, 255, 255, 0.6)' }}
+                      >
+                        +{businessData.serviceAreas.length - 6} more areas
+                      </p>
+                    )}
+                  </div>
                   </div>
                 </div>
               )}
+          </div>
 
-            <div className="flex flex-col gap-1 md:text-center">
-              <h3
-                className={`text-lg sm:text-xl md:text-2xl lg:text-2xl font-bold text-white text-center mb-8 transition-all duration-1000 ${
+          {/* Copyright Section */}
+          <div 
+            className={`border-t border-white/20 pt-8 text-center transition-all duration-1000 delay-800 ${
                   footerVisible
                     ? "opacity-100 translate-y-0"
                     : "opacity-0 translate-y-8"
                 }`}
               >
-                Contact Us
-              </h3>
-              <h3 className="">{businessName}</h3>
-              <h3>{businessData?.email}</h3>
-              <h3>{businessData?.phone}</h3>
-              <h3>{businessData?.phone}</h3>
+            <div className="inline-flex items-center space-x-3 px-6 py-3 bg-white/10 backdrop-blur-lg rounded-full border border-white/20">
+              <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: primaryColor }}></div>
+              <p 
+                className="text-body-sm font-medium"
+                style={{ color: 'rgba(255, 255, 255, 0.8)' }}
+              >
+                {copyright || `© ${new Date().getFullYear()} ${businessName}. All rights reserved.`}
+              </p>
+              <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: accentColor }}></div>
             </div>
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <div className="border-t border-white/20 pt-8">
-          <div className="text-center">
-            <p className="text-white/80 text-sm">
-              {copyright ||
-                `© ${new Date().getFullYear()} ${businessName}. All rights reserved.`}
-            </p>
           </div>
         </div>
       </div>
