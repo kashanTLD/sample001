@@ -2,7 +2,6 @@
 
 import {
   useScrollAnimation,
-  useStaggeredAnimation,
 } from "@/hooks/useScrollAnimation";
 import { useState, useEffect } from "react";
 
@@ -30,10 +29,7 @@ export default function TestimonialsSection({ title, description, testimonials, 
     useScrollAnimation<HTMLHeadingElement>({ threshold: 0.2 });
   const { ref: descRef, isVisible: descVisible } =
     useScrollAnimation<HTMLParagraphElement>({ threshold: 0.2 });
-  const { ref: gridRef, visibleItems } = useStaggeredAnimation(
-    testimonials.length,
-    150
-  );
+  
 
   // Theme colors with fallbacks
   const primaryColor = theme?.primaryColor || '#000000';
@@ -42,11 +38,8 @@ export default function TestimonialsSection({ title, description, testimonials, 
 
   // Interactive state
   const [activeTestimonial, setActiveTestimonial] = useState<number>(0);
-  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    setIsClient(true);
-    
     // Auto-rotate testimonials
     const interval = setInterval(() => {
       setActiveTestimonial((prev) => (prev + 1) % testimonials.length);
@@ -71,7 +64,7 @@ export default function TestimonialsSection({ title, description, testimonials, 
             animationDuration: '8s'
           }}
         >
-          "
+          &quot;
         </div>
         <div 
           className="absolute bottom-20 right-10 text-9xl opacity-5 animate-float-reverse"
@@ -81,7 +74,7 @@ export default function TestimonialsSection({ title, description, testimonials, 
             animationDuration: '10s'
           }}
         >
-          "
+          &quot;
         </div>
 
         {/* Floating testimonial cards background */}
@@ -173,7 +166,7 @@ export default function TestimonialsSection({ title, description, testimonials, 
                       textShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
                     }}
                   >
-                    "{testimonials[activeTestimonial]?.text}"
+                    &ldquo;{testimonials[activeTestimonial]?.text}&rdquo;
                   </blockquote>
 
                   {/* Author Info */}

@@ -237,7 +237,7 @@ export default function ServicesSection({
                             className="text-label-md font-semibold"
                             style={{ color: primaryColor }}
                           >
-                            What's Included:
+                            What&apos;s Included:
                           </h4>
                           <ul className="space-y-2">
                             {service.features.slice(0, 4).map((feature, featureIndex) => (

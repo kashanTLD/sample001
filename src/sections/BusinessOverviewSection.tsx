@@ -318,132 +318,132 @@ export default function BusinessOverviewSection({
                 }}
               >
                 <div className="mb-8">
-                  <h3 
+                  <h3
                     className="text-heading-lg font-bold mb-2"
                     style={{ color: primaryColor }}
                   >
-                Get In Touch
-              </h3>
-                  <p 
+                    Get In Touch
+                  </h3>
+                  <p
                     className="text-body-sm"
                     style={{ color: secondaryColor }}
                   >
-                    Send us a message and we'll get back to you
+                    Send us a message and we&apos;ll get back to you
                   </p>
                 </div>
 
-              <form className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="firstName"
+                <form className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="firstName"
                         className="block text-label-sm font-semibold mb-2"
                         style={{ color: primaryColor }}
-                    >
-                      First Name
-                    </label>
-                    <input
-                      type="text"
-                      id="firstName"
-                      name="firstName"
-                        className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
-                      placeholder="John"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="lastName"
+                      >
+                        First Name
+                      </label>
+                      <input
+                        type="text"
+                        id="firstName"
+                        name="firstName"
+                        className="w-full px-4 py-3 bg-white border border-neutral-300 rounded-xl text-neutral-900 placeholder:text-neutral-500 focus:bg-white focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-200 transition-colors"
+                        placeholder="John"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="lastName"
                         className="block text-label-sm font-semibold mb-2"
                         style={{ color: primaryColor }}
+                      >
+                        Last Name
+                      </label>
+                      <input
+                        type="text"
+                        id="lastName"
+                        name="lastName"
+                        className="w-full px-4 py-3 bg-white border border-neutral-300 rounded-xl text-neutral-900 placeholder:text-neutral-500 focus:bg-white focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-200 transition-colors"
+                        placeholder="Doe"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="email"
+                      className="block text-label-sm font-semibold mb-2"
+                      style={{ color: primaryColor }}
                     >
-                      Last Name
+                      Email
                     </label>
                     <input
-                      type="text"
-                      id="lastName"
-                      name="lastName"
-                        className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
-                      placeholder="Doe"
+                      type="email"
+                      id="email"
+                      name="email"
+                      className="w-full px-4 py-3 bg-white border border-neutral-300 rounded-xl text-neutral-900 placeholder:text-neutral-500 focus:bg-white focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-200 transition-colors"
+                      placeholder="john@example.com"
                     />
                   </div>
-                </div>
 
-                <div>
-                  <label
-                    htmlFor="email"
+                  <div>
+                    <label
+                      htmlFor="phone"
                       className="block text-label-sm font-semibold mb-2"
                       style={{ color: primaryColor }}
-                  >
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                      className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
-                    placeholder="john@example.com"
-                  />
-                </div>
+                    >
+                      Phone
+                    </label>
+                    <input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      className="w-full px-4 py-3 bg-white border border-neutral-300 rounded-xl text-neutral-900 placeholder:text-neutral-500 focus:bg-white focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-200 transition-colors"
+                      placeholder="(555) 123-4567"
+                    />
+                  </div>
 
-                <div>
-                  <label
-                    htmlFor="phone"
+                  <div>
+                    <label
+                      htmlFor="message"
                       className="block text-label-sm font-semibold mb-2"
                       style={{ color: primaryColor }}
-                  >
-                    Phone
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                      className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300"
-                    placeholder="(555) 123-4567"
-                  />
-                </div>
+                    >
+                      Message
+                    </label>
+                    <textarea
+                      id="message"
+                      name="message"
+                      rows={4}
+                      className="w-full px-4 py-3 bg-white border border-neutral-300 rounded-xl text-neutral-900 placeholder:text-neutral-500 focus:bg-white focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-200 transition-colors resize-none"
+                      placeholder="Tell us about your project..."
+                    ></textarea>
+                  </div>
 
-                <div>
-                  <label
-                    htmlFor="message"
-                      className="block text-label-sm font-semibold mb-2"
-                      style={{ color: primaryColor }}
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={4}
-                      className="w-full px-4 py-3 bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl text-white placeholder:text-white/60 focus:bg-white/30 focus:border-white/50 transition-all duration-300 resize-none"
-                    placeholder="Tell us about your project..."
-                  ></textarea>
-                </div>
-
-                <button
-                  type="submit"
+                  <button
+                    type="submit"
                     className="w-full px-8 py-4 rounded-xl font-bold text-white transition-all duration-300 hover:scale-105 hover:-translate-y-1 group relative overflow-hidden"
-                  style={{
+                    style={{
                       background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)`,
                       boxShadow: `0 10px 25px ${primaryColor}30`
-                  }}
-                >
+                    }}
+                  >
                     <span className="relative z-10 flex items-center justify-center">
-                  Send Message
-                      <svg 
-                        className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" 
-                        fill="none" 
-                        stroke="currentColor" 
+                      Send Message
+                      <svg
+                        className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300"
+                        fill="none"
+                        stroke="currentColor"
                         viewBox="0 0 24 24"
                       >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                       </svg>
                     </span>
-                    <div 
+                    <div
                       className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-300"
                       style={{ background: 'rgba(255, 255, 255, 0.2)' }}
                     ></div>
-                </button>
-              </form>
+                  </button>
+                </form>
               </div>
             </div>
 

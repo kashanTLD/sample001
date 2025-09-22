@@ -45,8 +45,6 @@ export default function AboutSection({
     features.length,
     100
   );
-  const { ref: imageRef, isVisible: imageVisible } =
-    useScrollAnimation<HTMLDivElement>({ threshold: 0.2 });
 
   // Theme colors with fallbacks
   const primaryColor = theme?.primaryColor || '#000000';
@@ -54,12 +52,7 @@ export default function AboutSection({
   const accentColor = theme?.accentColor || primaryColor;
 
   // Animation state
-  const [isClient, setIsClient] = useState(false);
-  const [activeFeature, setActiveFeature] = useState(0);
-  
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const [, setActiveFeature] = useState(0);
 
   // Get about images from the images array
   const aboutImages = images.filter(img => 
@@ -176,7 +169,7 @@ export default function AboutSection({
                   Our journey began with a simple mission: to provide innovative solutions that make a real difference.
                 </p>
                 <p className="text-lg text-gray-600 leading-relaxed mb-8">
-                  Today, we continue to push boundaries and set new standards in our industry, always putting our clients' 
+                  Today, we continue to push boundaries and set new standards in our industry, always putting our clients&apos; 
                   needs at the forefront of everything we do.
                 </p>
                 
@@ -356,7 +349,7 @@ export default function AboutSection({
                 Ready to Get Started?
               </h2>
               <p className="text-xl mb-8 opacity-90">
-                Let's work together to achieve your goals and exceed your expectations.
+                Let&apos;s work together to achieve your goals and exceed your expectations.
               </p>
               <a
                 href={ctaButton.href}

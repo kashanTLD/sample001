@@ -11,40 +11,44 @@ interface UseScrollAnimationOptions {
 export function useScrollAnimation<T extends HTMLElement = HTMLDivElement>(options: UseScrollAnimationOptions = {}) {
   const {
     threshold = 0.1,
-    rootMargin = '0px 0px -50px 0px',
-    triggerOnce = true
+    rootMargin = '0px 0px -20% 0px',
+    triggerOnce = true,
   } = options;
 
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<T>(null);
 
   useEffect(() => {
+    // Skip animations entirely if user prefers reduced motion
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setIsVisible(true);
+      return;
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      // Fallback: reveal immediately if IO not supported
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          if (triggerOnce) {
-            observer.unobserve(entry.target);
-          }
+          if (triggerOnce) observer.unobserve(entry.target);
         } else if (!triggerOnce) {
           setIsVisible(false);
         }
       },
-      {
-        threshold,
-        rootMargin,
-      }
+      { threshold, rootMargin }
     );
 
-    const currentRef = ref.current;
-    if (currentRef) {
-      observer.observe(currentRef);
-    }
+    const node = ref.current;
+    if (node) observer.observe(node);
 
     return () => {
-      if (currentRef) {
-        observer.unobserve(currentRef);
-      }
+      observer.disconnect();
     };
   }, [threshold, rootMargin, triggerOnce]);
 
@@ -56,20 +60,28 @@ export function useStaggeredAnimation(itemCount: number, delay: number = 100) {
   const { ref, isVisible } = useScrollAnimation();
 
   useEffect(() => {
-    if (isVisible) {
-      const timeouts: NodeJS.Timeout[] = [];
-      
-      for (let i = 0; i < itemCount; i++) {
-        const timeout = setTimeout(() => {
-          setVisibleItems(prev => [...prev, i]);
-        }, i * delay);
-        timeouts.push(timeout);
-      }
+    if (!isVisible) return;
 
-      return () => {
-        timeouts.forEach(clearTimeout);
-      };
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      // Reveal everything at once when reduced motion is preferred
+      setVisibleItems(Array.from({ length: itemCount }, (_, i) => i));
+      return;
     }
+
+    const timeouts: Array<ReturnType<typeof setTimeout>> = [];
+    const maxItems = Math.max(0, itemCount);
+
+    for (let i = 0; i < maxItems; i++) {
+      const t = setTimeout(() => {
+        setVisibleItems(prev => (prev.includes(i) ? prev : [...prev, i]));
+      }, i * delay);
+      timeouts.push(t);
+    }
+
+    return () => {
+      timeouts.forEach(clearTimeout);
+    };
   }, [isVisible, itemCount, delay]);
 
   return { ref, visibleItems, isVisible };
